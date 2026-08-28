@@ -1,0 +1,19 @@
+{
+  "name": "task6-db-auth-server",
+  "version": "1.0.0",
+  "description": "Task 6: Database Integration and User Authentication (Express + EJS + Bootstrap 5, SQLite, bcrypt, sessions)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "ejs": "^3.1.10",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0"
+  }
+}

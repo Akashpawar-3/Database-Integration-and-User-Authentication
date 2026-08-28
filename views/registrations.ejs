@@ -1,0 +1,58 @@
+<%- include('partials/header') %>
+
+  <section class="sf-section sf-hero-pad">
+    <div class="container">
+      <div class="text-center mb-5" data-reveal>
+        <span class="sf-eyebrow">SQLite database</span>
+        <h1 class="sf-h1">All accounts</h1>
+        <p class="sf-lead mx-auto" style="max-width: 560px;">
+          A public, read-only list — actually stored in SQLite now, not memory.
+          Editing or deleting an account requires logging in as that account;
+          try it from the <a href="/api-explorer" class="sf-link">API Explorer</a>.
+        </p>
+      </div>
+
+      <div id="storageRoot">
+        <% if (registrations.length === 0) { %>
+          <div class="text-center" data-reveal id="storageEmpty">
+            <p class="text-secondary">No accounts yet. <a href="/#register" class="sf-link">Sign up</a> to add one.</p>
+          </div>
+        <% } else { %>
+          <div class="sf-form-card" data-reveal id="storageTableWrap">
+            <div class="table-responsive">
+              <table class="table table-dark table-hover align-middle mb-0 sf-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Username</th>
+                    <th>Email</th>
+                    <th>Age</th>
+                    <th>Gender</th>
+                    <th>Interests</th>
+                    <th>Newsletter</th>
+                    <th>Joined</th>
+                  </tr>
+                </thead>
+                <tbody id="storageTableBody">
+                  <% registrations.forEach(function(r) { %>
+                    <tr>
+                      <td><%= r.id %></td>
+                      <td><%= r.username %></td>
+                      <td><%= r.email %></td>
+                      <td><%= r.age %></td>
+                      <td><%= r.gender %></td>
+                      <td><%= (r.interests && r.interests.length) ? r.interests.join(', ') : '—' %></td>
+                      <td><%= r.newsletter ? 'Yes' : 'No' %></td>
+                      <td class="text-secondary"><%= r.registeredAt %></td>
+                    </tr>
+                  <% }); %>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        <% } %>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

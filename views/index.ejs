@@ -1,0 +1,249 @@
+<%- include('partials/header') %>
+
+  <section class="sf-hero">
+    <div class="container">
+      <div class="row align-items-center gy-5">
+        <div class="col-lg-6" data-reveal>
+          <span class="sf-eyebrow">Client + Server Validation Demo</span>
+          <h1 class="sf-h1">
+            Every field checked <span class="sf-gradient-text">twice.</span><br>
+            Nothing bad gets through.
+          </h1>
+          <p class="sf-lead">
+            SignalForm validates input the moment you type it, then re-checks everything
+            on the server before it ever touches storage &mdash; the way a production form should.
+          </p>
+          <div class="d-flex flex-wrap gap-3 mt-4">
+            <a href="#register" class="btn sf-btn-primary btn-lg">Try the form</a>
+            <a href="/registrations" class="btn sf-btn-ghost btn-lg">View all accounts</a>
+          </div>
+          <div class="sf-stat-row mt-5">
+            <div>
+              <span class="sf-stat-num" data-count="<%= registrationCount %>">0</span>
+              <span class="sf-stat-label">records stored</span>
+            </div>
+            <div class="sf-stat-divider"></div>
+            <div>
+              <span class="sf-stat-num" data-count="2">0</span>
+              <span class="sf-stat-label">validation layers</span>
+            </div>
+            <div class="sf-stat-divider"></div>
+            <div>
+              <span class="sf-stat-num" data-count="8">0</span>
+              <span class="sf-stat-label">fields checked</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-lg-6" data-reveal data-reveal-delay="150">
+          
+          <div class="sf-terminal">
+            <div class="sf-terminal-bar">
+              <span class="sf-dot sf-dot-red"></span>
+              <span class="sf-dot sf-dot-yellow"></span>
+              <span class="sf-dot sf-dot-green"></span>
+              <span class="sf-terminal-title">POST /register</span>
+            </div>
+            <pre class="sf-terminal-body"><code id="terminalOutput"></code><span class="sf-cursor">&#9608;</span></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="sf-section">
+    <div class="container">
+      <div class="text-center mb-5" data-reveal>
+        <span class="sf-eyebrow">How it works</span>
+        <h2 class="sf-h2">Three layers, one clean submission</h2>
+      </div>
+
+      <div class="row row-cols-1 row-cols-md-3 g-4">
+        <div class="col" data-reveal>
+          <div class="sf-card h-100">
+            <div class="sf-card-icon">01</div>
+            <h3 class="sf-card-title">Inline validation</h3>
+            <p class="sf-card-text">
+              JavaScript checks each field as you type &mdash; length, format, password
+              strength &mdash; and blocks submission instantly if something's off.
+            </p>
+          </div>
+        </div>
+        <div class="col" data-reveal data-reveal-delay="100">
+          <div class="sf-card h-100">
+            <div class="sf-card-icon">02</div>
+            <h3 class="sf-card-title">Server-side validation</h3>
+            <p class="sf-card-text">
+              The exact same rules run again on the server, because client-side
+              checks can always be bypassed. Field-level errors come straight back.
+            </p>
+          </div>
+        </div>
+        <div class="col" data-reveal data-reveal-delay="200">
+          <div class="sf-card h-100">
+            <div class="sf-card-icon">03</div>
+            <h3 class="sf-card-title">Real database</h3>
+            <p class="sf-card-text">
+              Accounts are stored in SQLite with bcrypt-hashed passwords —
+              edits and deletes require a logged-in session that owns the record.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="register" class="sf-section sf-section-alt">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-8" data-reveal>
+
+          <div class="text-center mb-4">
+            <span class="sf-eyebrow">Create an account</span>
+            <h2 class="sf-h2">Give it a try</h2>
+          </div>
+
+          <% if (Object.keys(errors).length > 0) { %>
+            <div class="alert sf-alert-error" role="alert">
+              <strong>Please fix the following:</strong>
+              <ul class="mb-0 mt-1">
+                <% Object.values(errors).forEach(function(msg) { %>
+                  <li><%= msg %></li>
+                <% }); %>
+              </ul>
+            </div>
+          <% } %>
+
+          <div class="sf-form-card">
+
+            <div class="sf-progress-row mb-4">
+              <div class="d-flex justify-content-between mb-1">
+                <span class="text-secondary small">Form completion</span>
+                <span class="text-secondary small" id="progressPercent">0%</span>
+              </div>
+              <div class="sf-progress-track">
+                <div id="progressFill" class="sf-progress-fill"></div>
+              </div>
+            </div>
+
+            <form id="registerForm" action="/register" method="POST" novalidate>
+              <div class="row g-3">
+
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="text" class="form-control <%= errors.username ? 'is-invalid' : '' %>" id="username" name="username" placeholder="Username" value="<%= old.username || '' %>" autocomplete="off">
+                    <label for="username">Username</label>
+                    <div class="sf-field-error" id="username-error"><%= errors.username || '' %></div>
+                    <div class="sf-availability" id="username-availability"></div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="email" class="form-control <%= errors.email ? 'is-invalid' : '' %>" id="email" name="email" placeholder="Email" value="<%= old.email || '' %>">
+                    <label for="email">Email</label>
+                    <div class="sf-field-error" id="email-error"><%= errors.email || '' %></div>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="password" class="form-control <%= errors.password ? 'is-invalid' : '' %>" id="password" name="password" placeholder="Password">
+                    <label for="password">Password</label>
+                    <div class="sf-field-error" id="password-error"><%= errors.password || '' %></div>
+                  </div>
+                  <div class="sf-strength-track mt-2">
+                    <div id="password-strength-bar" class="sf-strength-fill"></div>
+                  </div>
+                  <div class="sf-strength-checklist" id="passwordChecklist">
+                    <span class="sf-check-chip" data-rule="length">8+ characters</span>
+                    <span class="sf-check-chip" data-rule="case">Upper &amp; lower</span>
+                    <span class="sf-check-chip" data-rule="number">Number</span>
+                    <span class="sf-check-chip" data-rule="symbol">Symbol</span>
+                  </div>
+                </div>
+
+                <div class="col-md-6">
+                  <div class="form-floating">
+                    <input type="password" class="form-control <%= errors.confirmPassword ? 'is-invalid' : '' %>" id="confirmPassword" name="confirmPassword" placeholder="Confirm Password">
+                    <label for="confirmPassword">Confirm Password</label>
+                    <span class="sf-match-icon" id="confirmPasswordIcon"></span>
+                    <div class="sf-field-error" id="confirmPassword-error"><%= errors.confirmPassword || '' %></div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="form-floating">
+                    <input type="number" class="form-control <%= errors.age ? 'is-invalid' : '' %>" id="age" name="age" placeholder="Age" min="13" max="120" value="<%= old.age || '' %>">
+                    <label for="age">Age</label>
+                    <div class="sf-field-error" id="age-error"><%= errors.age || '' %></div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="form-floating">
+                    <input type="tel" class="form-control <%= errors.phone ? 'is-invalid' : '' %>" id="phone" name="phone" placeholder="Phone" value="<%= old.phone || '' %>">
+                    <label for="phone">Phone <span class="text-secondary">(optional)</span></label>
+                    <div class="sf-field-error" id="phone-error"><%= errors.phone || '' %></div>
+                  </div>
+                </div>
+
+                <div class="col-md-4">
+                  <div class="form-floating">
+                    <select class="form-select" id="gender" name="gender">
+                      <option value="" <%= !old.gender ? 'selected' : '' %>>Prefer not to say</option>
+                      <option value="Male" <%= old.gender === 'Male' ? 'selected' : '' %>>Male</option>
+                      <option value="Female" <%= old.gender === 'Female' ? 'selected' : '' %>>Female</option>
+                      <option value="Other" <%= old.gender === 'Other' ? 'selected' : '' %>>Other</option>
+                    </select>
+                    <label for="gender">Gender</label>
+                  </div>
+                </div>
+
+                <div class="col-12">
+                  <div class="form-floating">
+                    <textarea class="form-control <%= errors.bio ? 'is-invalid' : '' %>" id="bio" name="bio" placeholder="Bio" style="height: 100px" maxlength="200"><%= old.bio || '' %></textarea>
+                    <label for="bio">Short bio <span class="text-secondary">(optional)</span></label>
+                    <div class="sf-field-error" id="bio-error"><%= errors.bio || '' %></div>
+                  </div>
+                  <small id="bio-counter" class="text-secondary">0 / 200</small>
+                </div>
+
+                <div class="col-12">
+                  <label class="form-label mb-1">Interests <span class="text-secondary">(optional, up to 5)</span></label>
+                  <div id="interestChips" class="sf-chip-row"></div>
+                  <div class="input-group">
+                    <input type="text" class="form-control" id="interestInput" placeholder="e.g. Flutter — press Enter to add">
+                    <button type="button" class="btn sf-btn-ghost" id="addInterestBtn">Add</button>
+                  </div>
+                  <input type="hidden" name="interests" id="interestsHidden" value="<%= old.interests || '' %>">
+                  <div class="sf-field-error" id="interests-error"><%= errors.interests || '' %></div>
+                </div>
+
+                <div class="col-12 d-flex flex-column flex-sm-row gap-3">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="newsletter" name="newsletter" <%= old.newsletter ? 'checked' : '' %>>
+                    <label class="form-check-label" for="newsletter">Subscribe to the newsletter</label>
+                  </div>
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="terms" name="terms">
+                    <label class="form-check-label" for="terms">I accept the Terms &amp; Conditions</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="sf-field-error" id="terms-error"><%= errors.terms || '' %></div>
+                </div>
+
+                <div class="col-12">
+                  <button type="submit" class="btn sf-btn-primary btn-lg w-100 w-sm-auto">Create account</button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>

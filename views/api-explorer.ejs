@@ -1,0 +1,152 @@
+<%- include('partials/header') %>
+
+  <section class="sf-section sf-hero-pad">
+    <div class="container">
+      <div class="text-center mb-5" data-reveal>
+        <span class="sf-eyebrow">REST API</span>
+        <h1 class="sf-h1">API Explorer</h1>
+        <p class="sf-lead mx-auto" style="max-width: 620px;">
+          This page doesn't touch the server-rendered form at all — everything below
+          talks directly to <code>/api/registrations</code> using <code>fetch</code>.
+          Create, edit, and delete records and watch the list update live.
+        </p>
+        <p id="apiAuthStatus" class="sf-auth-status">Checking login state…</p>
+      </div>
+      <div class="sf-form-card mb-4" data-reveal>
+        <h2 class="sf-h2 mb-3" style="font-size: 1.2rem;">Endpoints used on this page</h2>
+        <div class="sf-endpoint-list">
+          <div><span class="sf-verb sf-verb-get">GET</span><code>/api/registrations</code><span class="sf-endpoint-desc">list all (supports <code>?q=</code>) — public</span></div>
+          <div><span class="sf-verb sf-verb-post">POST</span><code>/api/registrations</code><span class="sf-endpoint-desc">sign up — creates a DB account + session</span></div>
+          <div><span class="sf-verb sf-verb-patch">PATCH</span><code>/api/registrations/:id</code><span class="sf-endpoint-desc">update — requires login <strong>as that account</strong></span></div>
+          <div><span class="sf-verb sf-verb-delete">DELETE</span><code>/api/registrations/:id</code><span class="sf-endpoint-desc">delete — requires login <strong>as that account</strong></span></div>
+        </div>
+      </div>
+
+      <div class="row g-4">
+       
+        <div class="col-lg-5" data-reveal>
+          <div class="sf-form-card">
+            <h2 class="sf-h2 mb-3" style="font-size: 1.2rem;">Sign up</h2>
+            <form id="apiCreateForm" novalidate>
+              <div class="row g-3">
+                <div class="col-12">
+                  <div class="form-floating">
+                    <input type="text" class="form-control" id="apiUsername" name="username" placeholder="Username" required>
+                    <label for="apiUsername">Username</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-floating">
+                    <input type="email" class="form-control" id="apiEmail" name="email" placeholder="Email" required>
+                    <label for="apiEmail">Email</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-floating">
+                    <input type="password" class="form-control" id="apiPassword" name="password" placeholder="Password" required>
+                    <label for="apiPassword">Password</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-floating">
+                    <input type="number" class="form-control" id="apiAge" name="age" placeholder="Age" min="13" max="120" required>
+                    <label for="apiAge">Age</label>
+                  </div>
+                </div>
+                <div class="col-6">
+                  <div class="form-floating">
+                    <select class="form-select" id="apiGender" name="gender">
+                      <option value="">Prefer not to say</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                    <label for="apiGender">Gender</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" id="apiTerms" name="terms">
+                    <label class="form-check-label" for="apiTerms">I accept the Terms &amp; Conditions</label>
+                  </div>
+                </div>
+                <div class="col-12">
+                  <div id="apiCreateError" class="sf-field-error"></div>
+                  <button type="submit" class="btn sf-btn-primary btn-lg w-100">
+                    <span id="apiCreateBtnLabel">Sign up (POST)</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+
+            <h2 class="sf-h2 mt-4 mb-2" style="font-size: 1rem;">Last response</h2>
+            <pre id="apiResponseLog" class="sf-response-log">Nothing sent yet — submit the form or edit a record.</pre>
+          </div>
+        </div>
+
+        <div class="col-lg-7" data-reveal data-reveal-delay="100">
+          <div class="sf-form-card">
+            <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+              <h2 class="sf-h2" style="font-size: 1.2rem;">Records <span id="apiCount" class="text-secondary"></span></h2>
+              <div class="d-flex gap-2">
+                <input type="text" id="apiSearch" class="form-control form-control-sm" placeholder="Search (GET ?q=)" style="width: 180px;">
+                <button type="button" id="apiRefreshBtn" class="btn sf-btn-ghost btn-sm">Refresh</button>
+              </div>
+            </div>
+            <div id="apiList" class="sf-api-list">
+              <p class="text-secondary" id="apiListEmpty">Loading…</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="modal fade" id="editModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+      <div class="modal-content sf-modal">
+        <div class="modal-header">
+          <h5 class="modal-title">Edit record <span id="editModalId" class="text-secondary"></span></h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="apiEditForm">
+          <div class="modal-body">
+            <input type="hidden" id="editId" name="id">
+            <div class="row g-3">
+              <div class="col-12">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="editUsername" name="username">
+                  <label for="editUsername">Username</label>
+                </div>
+              </div>
+              <div class="col-12">
+                <div class="form-floating">
+                  <input type="email" class="form-control" id="editEmail" name="email">
+                  <label for="editEmail">Email</label>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="form-floating">
+                  <input type="number" class="form-control" id="editAge" name="age" min="13" max="120">
+                  <label for="editAge">Age</label>
+                </div>
+              </div>
+              <div class="col-6">
+                <div class="form-floating">
+                  <input type="text" class="form-control" id="editBio" name="bio">
+                  <label for="editBio">Bio</label>
+                </div>
+              </div>
+            </div>
+            <div id="apiEditError" class="sf-field-error mt-2"></div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn sf-btn-ghost" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn sf-btn-primary">PATCH record</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,37 @@
+<%- include('partials/header') %>
+
+  <section class="sf-section sf-hero-pad">
+    <div class="container">
+      <div class="row justify-content-center">
+        <div class="col-lg-7 text-center" data-reveal>
+          <span class="sf-eyebrow">Success</span>
+          <h1 class="sf-h1">Welcome, <span class="sf-gradient-text"><%= entry.username %></span></h1>
+          <p class="sf-lead">Your account passed validation and is now saved in SQLite — and you're logged in.</p>
+        </div>
+      </div>
+
+      <div class="row justify-content-center mt-4">
+        <div class="col-lg-7" data-reveal>
+          <div class="sf-form-card">
+            <dl class="sf-detail-list mb-0">
+              <div><dt>Username</dt><dd><%= entry.username %></dd></div>
+              <div><dt>Email</dt><dd><%= entry.email %></dd></div>
+              <div><dt>Age</dt><dd><%= entry.age %></dd></div>
+              <div><dt>Phone</dt><dd><%= entry.phone || 'Not provided' %></dd></div>
+              <div><dt>Gender</dt><dd><%= entry.gender %></dd></div>
+              <div><dt>Bio</dt><dd><%= entry.bio || 'Not provided' %></dd></div>
+              <div><dt>Interests</dt><dd><%= (entry.interests && entry.interests.length) ? entry.interests.join(', ') : 'None' %></dd></div>
+              <div><dt>Newsletter</dt><dd><%= entry.newsletter ? 'Subscribed' : 'Not subscribed' %></dd></div>
+              <div><dt>Registered at</dt><dd><%= entry.registeredAt %></dd></div>
+            </dl>
+          </div>
+          <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+            <a href="/registrations" class="btn sf-btn-primary btn-lg">View all accounts</a>
+            <a href="/" class="btn sf-btn-ghost btn-lg">Register another</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<%- include('partials/footer') %>
